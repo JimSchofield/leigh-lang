@@ -1,0 +1,24 @@
+# Rust build output
+/target/
+
+# Compiled Leigh artifacts in web/ — regenerate with `leighc build` (see web/README.md)
+/web/*.wasm
+/web/*.layouts.json
+
+# Claude Code workspace state
+/.claude/
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Direnv / env files (in case you add them)
+.envrc
+.env
+.env.local

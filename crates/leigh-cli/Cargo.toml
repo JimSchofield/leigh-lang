@@ -1,0 +1,16 @@
+[package]
+name = "leigh-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "leighc"
+path = "src/main.rs"
+
+[dependencies]
+leighc = { workspace = true }
+leigh-runtime = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+ariadne = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/leighc",
+    "crates/leigh-runtime",
+    "crates/leigh-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Leigh Language"]
+license = "MIT"
+
+[workspace.dependencies]
+leighc = { path = "crates/leighc" }
+leigh-runtime = { path = "crates/leigh-runtime" }
+
+chumsky = "0.9"
+ariadne = "0.4"
+wasm-encoder = "0.221"
+wasmparser = "0.221"
+wasmtime = "21"
+wasmtime-wasi = "21"
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+insta = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

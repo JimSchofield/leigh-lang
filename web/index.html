@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Leigh Language Browser Runtime</title>
+    <style>
+      body {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: #14171a;
+        color: #d8dde3;
+        margin: 0;
+        padding: 2rem;
+        max-width: 900px;
+        margin-inline: auto;
+      }
+      h1 {
+        font-weight: 500;
+        letter-spacing: -0.5px;
+        margin-top: 0;
+      }
+      .picker {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+      button {
+        background: #2a2f36;
+        color: #d8dde3;
+        border: 1px solid #3a4048;
+        padding: 0.5rem 1rem;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        border-radius: 6px;
+      }
+      button:hover { background: #353b43; }
+      button:active { background: #20242a; }
+      button.active { border-color: #6aa2ff; color: #fff; }
+      pre {
+        background: #0f1216;
+        border: 1px solid #2a2f36;
+        border-radius: 6px;
+        padding: 1rem;
+        white-space: pre-wrap;
+        line-height: 1.5;
+        min-height: 200px;
+        margin: 0;
+      }
+      .label {
+        color: #6c757d;
+        font-size: 12px;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .row { margin-bottom: 1.5rem; }
+      .ok { color: #6abf69; }
+      .err { color: #d96570; }
+      a { color: #6aa2ff; }
+    </style>
+  </head>
+  <body>
+    <h1>Leigh in the browser</h1>
+    <p>
+      Compiled <code>.wasm</code> + <code>.layouts.json</code> running with a JS host that
+      mirrors the Rust runtime byte-for-byte. Hashes are content-addressed FNV-1a
+      and should match what <code>leighc run</code> produces natively.
+    </p>
+
+    <div class="row">
+      <div class="label">Module</div>
+      <div class="picker" id="picker"></div>
+    </div>
+
+    <div class="row">
+      <div class="label">Output</div>
+      <pre id="output">(pick a module)</pre>
+    </div>
+
+    <div class="row">
+      <div class="label">Status</div>
+      <pre id="status"></pre>
+    </div>
+
+    <script type="module">
+      import { runLeighWasm } from './runtime.js';
+
+      const modules = [
+        { name: 'hello',      wasm: 'hello.wasm',      layouts: 'hello.layouts.json' },
+        { name: 'node',       wasm: 'node.wasm',       layouts: 'node.layouts.json' },
+        { name: 'nested',     wasm: 'nested.wasm',     layouts: 'nested.layouts.json' },
+        { name: 'mutate',     wasm: 'mutate.wasm',     layouts: 'mutate.layouts.json' },
+        { name: 'string',     wasm: 'string.wasm',     layouts: 'string.layouts.json' },
+        { name: 'display',    wasm: 'display.wasm',    layouts: 'display.layouts.json' },
+        { name: 'positional', wasm: 'positional.wasm', layouts: 'positional.layouts.json' },
+        { name: 'list',       wasm: 'list.wasm',       layouts: 'list.layouts.json' },
+        { name: 'showcase',   wasm: 'showcase.wasm',   layouts: 'showcase.layouts.json' },
+      ];
+
+      const picker = document.getElementById('picker');
+      const out = document.getElementById('output');
+      const status = document.getElementById('status');
+
+      let active = null;
+
+      async function loadAndRun(mod) {
+        for (const b of picker.children) b.classList.toggle('active', b.dataset.name === mod.name);
+        active = mod.name;
+        out.textContent = '';
+        status.textContent = `loading ${mod.name}...`;
+        status.className = '';
+
+        const lines = [];
+        try {
+          await runLeighWasm({
+            wasmUrl: mod.wasm,
+            layoutsUrl: mod.layouts,
+            onLine: (line) => {
+              lines.push(line);
+              out.textContent = lines.join('\n');
+            },
+          });
+          status.textContent = `ran ${mod.name}: ${lines.length} line(s) of output`;
+          status.className = 'ok';
+        } catch (e) {
+          status.textContent = `error: ${e.message || e}`;
+          status.className = 'err';
+        }
+      }
+
+      for (const mod of modules) {
+        const btn = document.createElement('button');
+        btn.textContent = mod.name;
+        btn.dataset.name = mod.name;
+        btn.addEventListener('click', () => loadAndRun(mod));
+        picker.appendChild(btn);
+      }
+
+      // Auto-run the first module
+      loadAndRun(modules[modules.length - 1]);  // start on 'display' since it's the most fun
+    </script>
+  </body>
+</html>

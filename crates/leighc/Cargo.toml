@@ -1,0 +1,15 @@
+[package]
+name = "leighc"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chumsky = { workspace = true }
+ariadne = { workspace = true }
+wasm-encoder = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+insta = { workspace = true }
